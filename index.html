@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventHorizon | Premier Event Management & Ticketing Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Print styles for Ticket Pass */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-ticket-area, #printable-ticket-area * {
+                visibility: visible;
+            }
+            #printable-ticket-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: 2px solid #1e293b !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('explore')">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                        <i class="fa-solid fa-calendar-check text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-xl tracking-tight text-slate-900">Event<span class="text-indigo-600">Horizon</span></span>
+                        <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Live Event Portal</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs & Quick Contact -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <div class="flex items-center gap-1 sm:gap-2 bg-slate-100 p-1.5 rounded-xl">
+                        <button onclick="switchTab('explore')" id="tab-explore" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-compass"></i>
+                            <span>Explore</span>
+                        </button>
+                        <button onclick="switchTab('bookings')" id="tab-bookings" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span>My Bookings</span>
+                            <span id="nav-booking-badge" class="bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                        </button>
+                        <button onclick="switchTab('admin')" id="tab-admin" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span>Admin</span>
+                        </button>
+                    </div>
+
+                    <a href="tel:+918439088642" class="hidden lg:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/70 text-xs font-bold transition-all" title="Call Organizer Amarjeet Singh">
+                        <i class="fa-solid fa-phone"></i>
+                        <span>+91 8439088642</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== 1. EXPLORE EVENTS SECTION ==================== -->
+        <section id="section-explore" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-8 sm:p-12 shadow-xl">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase">
+                        <i class="fa-solid fa-sparkles text-amber-300"></i> Official Event Booking Platform
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Discover, Book & Experience Unforgettable Events
+                    </h1>
+                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                        From high-energy Tech Summits and Coding Hackathons to Cultural Nights and Executive Workshops—reserve your digital passes seamlessly in seconds.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <a href="#contact-organizer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs sm:text-sm shadow-md hover:bg-indigo-50 transition-all">
+                            <i class="fa-solid fa-headset"></i> Contact Organizer: Amarjeet Singh
+                        </a>
+                        <a href="tel:+918439088642" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-semibold text-xs sm:text-sm border border-white/20 transition-all">
+                            <i class="fa-solid fa-phone"></i> +91 8439088642
+                        </a>
+                    </div>
+                </div>
+                <!-- Decorative Circles -->
+                <div class="absolute -right-16 -bottom-16 w-72 h-72 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="absolute right-24 -top-12 w-48 h-48 bg-indigo-400/20 rounded-full blur-xl"></div>
+            </div>
+
+            <!-- Search & Category Filter Bar -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <!-- Category Pills -->
+                <div class="flex flex-wrap gap-2 w-full md:w-auto" id="category-filters">
+                    <button onclick="filterCategory('All')" class="cat-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white transition-all">All Events</button>
+                    <button onclick="filterCategory('Tech Fest')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Tech Fest</button>
+                    <button onclick="filterCategory('Cultural Night')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Cultural Night</button>
+                    <button onclick="filterCategory('Workshop')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Workshop</button>
+                    <button onclick="filterCategory('Seminar')" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Seminar</button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="renderEvents()" placeholder="Search events, venues..." 
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                </div>
+            </div>
+
+            <!-- Events Grid -->
+            <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Event cards dynamically injected here -->
+            </div>
+        </section>
+
+        <!-- ==================== 2. MY BOOKINGS SECTION ==================== -->
+        <section id="section-bookings" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">My Booked Passes</h2>
+                    <p class="text-sm text-slate-500">View, manage, and print your digital event entry tickets.</p>
+                </div>
+                <button onclick="switchTab('explore')" class="self-start sm:self-auto px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-semibold text-sm rounded-xl transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Browse More Events
+                </button>
+            </div>
+
+            <div id="bookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Booked tickets injected here -->
+            </div>
+        </section>
+
+        <!-- ==================== 3. ADMIN DASHBOARD SECTION ==================== -->
+        <section id="section-admin" class="hidden space-y-8">
+            <!-- Admin Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Admin Control Center</h2>
+                    <p class="text-sm text-slate-500">Managed by <span class="font-semibold text-slate-700">Amarjeet Singh</span> • Create events, monitor ticket sales, and track revenue.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="resetDemoData()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-sm rounded-xl transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Reset Demo Data
+                    </button>
+                    <button onclick="openEventFormModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Create Event
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Analytics Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Events</p>
+                        <h3 id="stat-total-events" class="text-2xl font-extrabold text-slate-900">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-ticket"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tickets Sold</p>
+                        <h3 id="stat-total-tickets" class="text-2xl font-extrabold text-slate-900">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Revenue</p>
+                        <h3 id="stat-total-revenue" class="text-2xl font-extrabold text-slate-900">₹0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Available Seats</p>
+                        <h3 id="stat-available-seats" class="text-2xl font-extrabold text-slate-900">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Events Table -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+                    <h3 class="font-bold text-slate-800">Manage Scheduled Events</h3>
+                    <span class="text-xs text-slate-500 font-medium">Real-time inventory control</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-6">Event Details</th>
+                                <th class="py-3.5 px-6">Category</th>
+                                <th class="py-3.5 px-6">Date & Venue</th>
+                                <th class="py-3.5 px-6">Price</th>
+                                <th class="py-3.5 px-6">Seats (Avail/Total)</th>
+                                <th class="py-3.5 px-6 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-events-table" class="divide-y divide-slate-100 text-sm">
+                            <!-- Admin rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Contact & Organizer Info Section -->
+    <section id="contact-organizer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="flex items-start sm:items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-md shadow-indigo-200 shrink-0">
+                    AS
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Event Owner & Lead Organizer</span>
+                    <h3 class="text-xl font-extrabold text-slate-900 mt-1">Amarjeet Singh</h3>
+                    <p class="text-sm text-slate-500 mt-0.5">For event partnerships, bulk bookings, custom event hosting, or ticket support, connect directly.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                <a href="tel:+918439088642" class="flex-1 sm:flex-initial justify-center px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-phone-volume"></i>
+                    <span>Call: +91 8439088642</span>
+                </a>
+                <a href="https://wa.me/918439088642" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial justify-center px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-200 transition-all flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500">
+            <div class="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-left">
+                <span class="font-extrabold text-slate-900">© 2026 EventHorizon</span>
+                <span class="hidden sm:inline">•</span>
+                <span>Owned & Managed by <strong class="text-slate-800">Amarjeet Singh</strong></span>
+                <span class="hidden sm:inline">•</span>
+                <a href="tel:+918439088642" class="text-indigo-600 hover:text-indigo-800 font-semibold">
+                    <i class="fa-solid fa-phone text-xs mr-1"></i>+91 8439088642
+                </a>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 px-4 py-2 rounded-xl border border-slate-200/70">
+                Website Developed by <span class="text-indigo-600 font-extrabold">Amarjeet Singh</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: EVENT DETAILS & BOOKING ==================== -->
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-fade-in">
+            <!-- Modal Banner Image -->
+            <div class="relative h-52 bg-slate-200">
+                <img id="modal-event-img" src="" alt="Event Banner" class="w-full h-full object-cover">
+                <button onclick="closeModal('booking-modal')" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-900/60 text-white hover:bg-slate-900 flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="modal-event-category" class="absolute bottom-4 left-6 px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-md">
+                    Category
+                </span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Event Header Info -->
+                <div>
+                    <h3 id="modal-event-title" class="text-2xl font-extrabold text-slate-900">Event Title</h3>
+                    <p id="modal-event-organizer" class="text-sm text-indigo-600 font-semibold mt-1">Organized by Amarjeet Singh • EventHorizon</p>
+                    <p id="modal-event-desc" class="text-slate-600 text-sm mt-3 leading-relaxed">Event full description goes here.</p>
+                </div>
+
+                <!-- Event Metadata Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/60 text-xs">
+                    <div>
+                        <span class="text-slate-400 block font-medium">Date & Time</span>
+                        <span id="modal-event-date" class="font-bold text-slate-800 mt-0.5 block">15 Nov 2026</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-medium">Venue</span>
+                        <span id="modal-event-venue" class="font-bold text-slate-800 mt-0.5 block">Main Auditorium</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-medium">Ticket Price</span>
+                        <span id="modal-event-price" class="font-bold text-emerald-600 mt-0.5 block">₹299</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-medium">Available Seats</span>
+                        <span id="modal-event-seats" class="font-bold text-indigo-600 mt-0.5 block">45 Left</span>
+                    </div>
+                </div>
+
+                <!-- Registration Form -->
+                <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-4 border-t border-slate-200 pt-5">
+                    <h4 class="font-bold text-slate-900 text-base">Attendee Registration Details</h4>
+                    <input type="hidden" id="booking-event-id">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                            <input type="text" id="attendee-name" required placeholder="e.g. Aarav Sharma" 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                            <input type="email" id="attendee-email" required placeholder="aarav.sharma@email.com" 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                            <input type="tel" id="attendee-phone" required placeholder="e.g. +91 9876543210" 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">College Email *</label>
+                            <input type="email" id="attendee-email" required placeholder="aarav.bca@college.edu" 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Roll No / Phone *</label>
+                            <input type="text" id="attendee-phone" required placeholder="e.g. BCA-24091 / 9876543210" 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Number of Tickets *</label>
+                            <input type="number" id="ticket-quantity" min="1" max="10" value="1" oninput="updateBookingTotal()" required 
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Total Payable Summary -->
+                    <div class="flex items-center justify-between bg-indigo-50/80 p-4 rounded-2xl border border-indigo-100">
+                        <div>
+                            <span class="text-xs font-semibold text-indigo-600 uppercase">Total Payable Amount</span>
+                            <p class="text-[11px] text-slate-500">Includes instant digital QR entry pass</p>
+                        </div>
+                        <span id="booking-total-price" class="text-2xl font-extrabold text-indigo-700">₹0</span>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button type="button" onclick="closeModal('booking-modal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all">Cancel</button>
+                        <button type="submit" id="confirm-booking-btn" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i> Confirm & Book Pass
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: ADMIN CREATE / EDIT EVENT ==================== -->
+    <div id="event-form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 p-6 sm:p-8">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-4 mb-6">
+                <h3 id="event-form-title" class="text-xl font-extrabold text-slate-900">Create New Event</h3>
+                <button onclick="closeModal('event-form-modal')" class="text-slate-400 hover:text-slate-700">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="admin-event-form" onsubmit="handleEventSave(event)" class="space-y-4">
+                <input type="hidden" id="edit-event-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Event Title *</label>
+                    <input type="text" id="form-title" required placeholder="e.g. CodeSprint Hackathon 2026" 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                        <select id="form-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="Tech Fest">Tech Fest</option>
+                            <option value="Cultural Night">Cultural Night</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Seminar">Seminar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Organizer / Host Name *</label>
+                        <input type="text" id="form-organizer" required placeholder="e.g. Amarjeet Singh Events" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date & Time *</label>
+                        <input type="text" id="form-date" required placeholder="e.g. 20 Dec 2026 • 10:00 AM" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Venue *</label>
+                        <input type="text" id="form-venue" required placeholder="e.g. Vivekananda Auditorium" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Ticket Price (₹ INR) *</label>
+                        <input type="number" id="form-price" min="0" required placeholder="0 for Free" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total Seats Capacity *</label>
+                        <input type="number" id="form-seats" min="1" required placeholder="e.g. 150" 
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Banner Image URL (Optional)</label>
+                    <input type="url" id="form-image" placeholder="https://images.unsplash.com/..." 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Event Description *</label>
+                    <textarea id="form-desc" rows="3" required placeholder="Describe rules, highlights, and schedule..." 
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('event-form-modal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">Save Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: PRINTABLE DIGITAL TICKET PASS ==================== -->
+    <div id="ticket-preview-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <!-- Printable Area -->
+            <div id="printable-ticket-area" class="bg-white">
+                <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-6 text-white relative">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest bg-white/20 px-2.5 py-0.5 rounded-full">Official Entry Pass</span>
+                            <h3 id="pass-event-title" class="text-xl font-extrabold mt-2">Event Name</h3>
+                            <p id="pass-event-category" class="text-xs text-indigo-100 mt-0.5">Tech Fest</p>
+                        </div>
+                        <i class="fa-solid fa-qrcode text-4xl opacity-90"></i>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-4 relative">
+                    <!-- Ticket Cutout Circles -->
+                    <div class="w-6 h-6 bg-slate-900/70 rounded-full absolute -left-3 -top-3 no-print"></div>
+                    <div class="w-6 h-6 bg-slate-900/70 rounded-full absolute -right-3 -top-3 no-print"></div>
+
+                    <div class="grid grid-cols-2 gap-4 text-xs border-b border-dashed border-slate-300 pb-4">
+                        <div>
+                            <span class="text-slate-400 block">Attendee Name</span>
+                            <span id="pass-attendee-name" class="font-bold text-slate-900 text-sm">Student Name</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Booking ID</span>
+                            <span id="pass-booking-id" class="font-mono font-bold text-indigo-600 text-sm">#EVT-1024</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Date & Time</span>
+                            <span id="pass-event-date" class="font-semibold text-slate-800">20 Dec 2026</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Venue</span>
+                            <span id="pass-event-venue" class="font-semibold text-slate-800">Main Auditorium</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-xs pt-1">
+                        <div>
+                            <span class="text-slate-400 block">Admit Count</span>
+                            <span id="pass-ticket-qty" class="font-extrabold text-slate-900 text-base">1 Person</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 block">Amount Paid</span>
+                            <span id="pass-amount-paid" class="font-extrabold text-emerald-600 text-base">₹299</span>
+                        </div>
+                    </div>
+                    <!-- Simulated Barcode & Organizer Helpline -->
+                    <div class="pt-3 text-center">
+                        <div class="h-10 bg-[repeating-linear-gradient(90deg,#1e293b,#1e293b_2px,transparent_2px,transparent_5px,#1e293b_5px,#1e293b_6px,transparent_6px,transparent_9px)] w-4/5 mx-auto opacity-80"></div>
+                        <p id="pass-barcode-text" class="text-[10px] font-mono text-slate-400 mt-1 tracking-widest">VERIFIED-EVENT-PASS</p>
+                        <p class="text-[11px] text-slate-500 mt-2 font-medium">Organizer: <strong class="text-slate-700">Amarjeet Singh</strong> • Helpline: <strong class="text-indigo-600">+91 8439088642</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Hidden on Print) -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-between items-center no-print">
+                <button onclick="closeModal('ticket-preview-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 transition-all">Close</button>
+                <button onclick="window.print()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-print"></i> Print / Save PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // Default Initial Events Dataset
+        const DEFAULT_EVENTS = [
+            {
+                id: 'evt-101',
+                title: 'TechnoVerse 2026: National Tech Summit & Hackathon',
+                category: 'Tech Fest',
+                organizer: 'Amarjeet Singh • EventHorizon Live',
+                date: '18 Dec 2026 • 09:30 AM',
+                venue: 'Grand Convention Auditorium',
+                price: 250,
+                totalSeats: 120,
+                availableSeats: 42,
+                image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+                description: '24-hour coding hackathon, UI/UX design sprint, and AI model building challenge with cash prizes worth ₹50,000.'
+            },
+            {
+                id: 'evt-102',
+                title: 'Rhythm & Beats: Mega Cultural & DJ Night',
+                category: 'Cultural Night',
+                organizer: 'Amarjeet Singh • Horizon Entertainment',
+                date: '22 Dec 2026 • 06:00 PM',
+                venue: 'Open Air Amphitheatre Arena',
+                price: 150,
+                totalSeats: 300,
+                availableSeats: 118,
+                image: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=800&q=80',
+                description: 'An electrifying evening of live band performances, dance battles, fashion showcase, and celebrity DJ night.'
+            },
+            {
+                id: 'evt-103',
+                title: 'Full-Stack Web & Cloud Deployment Bootcamp',
+                category: 'Workshop',
+                organizer: 'Amarjeet Singh • TechSkill Hub',
+                date: '05 Jan 2027 • 11:00 AM',
+                venue: 'Innovation Lab - Tower B',
+                price: 100,
+                totalSeats: 60,
+                availableSeats: 15,
+                image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+                description: 'Hands-on practical workshop covering modern frontend frameworks, REST APIs, and live cloud hosting with certificates.'
+            },
+            {
+                id: 'evt-104',
+                title: 'Future of Generative AI & Cyber Security',
+                category: 'Seminar',
+                organizer: 'Amarjeet Singh • Digital Leaders Forum',
+                date: '12 Jan 2027 • 02:00 PM',
+                venue: 'Executive Seminar Hall 1',
+                price: 0,
+                totalSeats: 150,
+                availableSeats: 89,
+                image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
+                description: 'Keynote session by senior industry architects discussing career roadmaps in AI Engineering, Ethical Hacking, and Cloud Security.'
+            }
+        ];
+
+        // Application State
+        let events = [];
+        let bookings = [];
+        let activeCategory = 'All';
+        let selectedEventForBooking = null;
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            renderEvents();
+            renderBookings();
+            renderAdminDashboard();
+        });
+
+        // Load or Seed LocalStorage Data
+        function loadStateFromStorage() {
+            try {
+                const storedEvents = localStorage.getItem('eh_events_v1');
+                const storedBookings = localStorage.getItem('eh_bookings_v1');
+
+                if (storedEvents) {
+                    events = JSON.parse(storedEvents);
+                } else {
+                    events = [...DEFAULT_EVENTS];
+                    saveStateToStorage();
+                }
+
+                bookings = storedBookings ? JSON.parse(storedBookings) : [];
+            } catch (error) {
+                console.error('Storage error:', error);
+                events = [...DEFAULT_EVENTS];
+                bookings = [];
+            }
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem('eh_events_v1', JSON.stringify(events));
+            localStorage.setItem('eh_bookings_v1', JSON.stringify(bookings));
+            updateNavBadge();
+        }
+
+        function resetDemoData() {
+            events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+            bookings = [];
+            saveStateToStorage();
+            renderEvents();
+            renderBookings();
+            renderAdminDashboard();
+            showToast('Demo data restored to default state!', 'info');
+        }
+
+        // Tab Navigation Controller
+        function switchTab(tabName) {
+            ['explore', 'bookings', 'admin'].forEach(section => {
+                document.getElementById(`section-${section}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${section}`);
+                btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600');
+
+            if (tabName === 'explore') renderEvents();
+            if (tabName === 'bookings') renderBookings();
+            if (tabName === 'admin') renderAdminDashboard();
+        }
+
+        // Category Filter Handler
+        function filterCategory(category) {
+            activeCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.textContent.trim() === category || (category === 'All' && btn.textContent.trim() === 'All Events')) {
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white');
+                    btn.classList.add('bg-slate-100', 'text-slate-600');
+                }
+            });
+            renderEvents();
+        }
+
+        // Render Explore Events Grid
+        function renderEvents() {
+            const grid = document.getElementById('events-grid');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+
+            const filtered = events.filter(evt => {
+                const matchesCat = activeCategory === 'All' || evt.category === activeCategory;
+                const matchesSearch = evt.title.toLowerCase().includes(searchQuery) || 
+                                      evt.venue.toLowerCase().includes(searchQuery) ||
+                                      evt.organizer.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-white rounded-3xl border border-slate-200">
+                        <i class="fa-regular fa-calendar-xmark text-4xl text-slate-300 mb-3"></i>
+                        <h3 class="text-lg font-bold text-slate-700">No Matching Events Found</h3>
+                        <p class="text-sm text-slate-500 mt-1">Try changing your search keyword or selecting another category.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(evt => {
+                const isSoldOut = evt.availableSeats <= 0;
+                const priceLabel = evt.price === 0 ? 'FREE' : `₹${evt.price}`;
+                const fallbackImg = `https://placehold.co/800x400/4f46e5/ffffff?text=${encodeURIComponent(evt.category)}`;
+
+                return `
+                <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
+                    <div class="relative h-48 overflow-hidden bg-slate-100">
+                        <img src="${evt.image || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${evt.title}" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-indigo-600 shadow-sm">
+                            ${evt.category}
+                        </span>
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-extrabold ${evt.price === 0 ? 'bg-emerald-500 text-white' : 'bg-slate-900/85 text-white'}">
+                            ${priceLabel}
+                        </span>
+                    </div>
+
+                    <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500 font-medium mb-1.5">
+                                <i class="fa-regular fa-calendar text-indigo-500"></i>
+                                <span>${evt.date}</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-slate-900 line-clamp-1 group-hover:text-indigo-600 transition-colors">${evt.title}</h3>
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${evt.description}</p>
+                        </div>
+
+                        <div class="space-y-3 pt-3 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-slate-500 truncate max-w-[60%]"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i> ${evt.venue}</span>
+                                <span class="font-bold ${isSoldOut ? 'text-rose-600' : 'text-emerald-600'}">
+                                    ${isSoldOut ? 'Sold Out' : `${evt.availableSeats} Seats Left`}
+                                </span>
+                            </div>
+
+                            <button onclick="openBookingModal('${evt.id}')" ${isSoldOut ? 'disabled' : ''} 
+                                class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 
+                                ${isSoldOut ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-200'}">
+                                <span>${isSoldOut ? 'Registrations Closed' : 'View Details & Book'}</span>
+                                ${!isSoldOut ? '<i class="fa-solid fa-arrow-right text-xs"></i>' : ''}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Open Booking Modal
+        function openBookingModal(eventId) {
+            const evt = events.find(e => e.id === eventId);
+            if (!evt) return;
+
+            selectedEventForBooking = evt;
+            const fallbackImg = `https://placehold.co/800x400/4f46e5/ffffff?text=${encodeURIComponent(evt.category)}`;
+
+            document.getElementById('modal-event-img').src = evt.image || fallbackImg;
+            document.getElementById('modal-event-category').textContent = evt.category;
+            document.getElementById('modal-event-title').textContent = evt.title;
+            document.getElementById('modal-event-organizer').textContent = `Organized by ${evt.organizer}`;
+            document.getElementById('modal-event-desc').textContent = evt.description;
+            document.getElementById('modal-event-date').textContent = evt.date;
+            document.getElementById('modal-event-venue').textContent = evt.venue;
+            document.getElementById('modal-event-price').textContent = evt.price === 0 ? 'Free Entry' : `₹${evt.price} / ticket`;
+            document.getElementById('modal-event-seats').textContent = `${evt.availableSeats} / ${evt.totalSeats}`;
+
+            document.getElementById('booking-event-id').value = evt.id;
+            const qtyInput = document.getElementById('ticket-quantity');
+            qtyInput.value = 1;
+            qtyInput.max = Math.min(10, evt.availableSeats);
+
+            updateBookingTotal();
+            document.getElementById('booking-modal').classList.remove('hidden');
+        }
+
+        function updateBookingTotal() {
+            if (!selectedEventForBooking) return;
+            const qty = parseInt(document.getElementById('ticket-quantity').value) || 1;
+            const total = qty * selectedEventForBooking.price;
+            document.getElementById('booking-total-price').textContent = total === 0 ? 'FREE' : `₹${total}`;
+        }
+
+        // Handle Ticket Booking Submission
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            if (!selectedEventForBooking) return;
+
+            const qty = parseInt(document.getElementById('ticket-quantity').value);
+            if (qty <= 0 || qty > selectedEventForBooking.availableSeats) {
+                showToast('Invalid ticket quantity selected!', 'error');
+                return;
+            }
+
+            const newBooking = {
+                bookingId: 'EVT-' + Math.floor(100000 + Math.random() * 900000),
+                eventId: selectedEventForBooking.id,
+                eventTitle: selectedEventForBooking.title,
+                eventCategory: selectedEventForBooking.category,
+                eventDate: selectedEventForBooking.date,
+                eventVenue: selectedEventForBooking.venue,
+                attendeeName: document.getElementById('attendee-name').value.trim(),
+                attendeeEmail: document.getElementById('attendee-email').value.trim(),
+                attendeePhone: document.getElementById('attendee-phone').value.trim(),
+                quantity: qty,
+                totalPaid: qty * selectedEventForBooking.price,
+                bookedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+            };
+
+            // Deduct seats
+            const eventIndex = events.findIndex(item => item.id === selectedEventForBooking.id);
+            if (eventIndex !== -1) {
+                events[eventIndex].availableSeats -= qty;
+            }
+
+            bookings.unshift(newBooking);
+            saveStateToStorage();
+
+            document.getElementById('booking-form').reset();
+            closeModal('booking-modal');
+            renderEvents();
+            renderAdminDashboard();
+            showToast(`Pass booked! ID: ${newBooking.bookingId}`, 'success');
+            switchTab('bookings');
+        }
+
+        // Render My Bookings Section
+        function renderBookings() {
+            updateNavBadge();
+            const container = document.getElementById('bookings-list');
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-white rounded-3xl border border-slate-200">
+                        <div class="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">No Tickets Booked Yet</h3>
+                        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Explore upcoming tech summits, workshops, and cultural nights to reserve your official digital pass.</p>
+                        <button onclick="switchTab('explore')" class="mt-5 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:bg-indigo-700 transition-all">
+                            Explore Events
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = bookings.map(b => `
+                <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div class="flex justify-between items-start gap-3">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-600">${b.eventCategory}</span>
+                            <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${b.eventTitle}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i> ${b.eventDate} • ${b.eventVenue}</p>
+                        </div>
+                        <span class="font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">
+                            ${b.bookingId}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3.5 rounded-2xl text-xs border border-slate-100">
+                        <div>
+                            <span class="text-slate-400 block">Attendee</span>
+                            <span class="font-bold text-slate-800 truncate block">${b.attendeeName}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Tickets</span>
+                            <span class="font-bold text-slate-800">${b.quantity} Pass(es)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Amount Paid</span>
+                            <span class="font-bold text-emerald-600">${b.totalPaid === 0 ? 'FREE' : '₹' + b.totalPaid}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <button onclick="cancelBooking('${b.bookingId}')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 transition-colors">
+                            <i class="fa-solid fa-ban mr-1"></i> Cancel Pass
+                        </button>
+                        <button onclick="openTicketPass('${b.bookingId}')" class="px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold rounded-xl transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-qrcode"></i> View & Print Pass
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cancel Booking & Restore Seats
+        function cancelBooking(bookingId) {
+            const idx = bookings.findIndex(b => b.bookingId === bookingId);
+            if (idx === -1) return;
+
+            const booking = bookings[idx];
+            const evtIdx = events.findIndex(e => e.id === booking.eventId);
+            if (evtIdx !== -1) {
+                events[evtIdx].availableSeats = Math.min(events[evtIdx].totalSeats, events[evtIdx].availableSeats + booking.quantity);
+            }
+
+            bookings.splice(idx, 1);
+            saveStateToStorage();
+            renderBookings();
+            renderEvents();
+            renderAdminDashboard();
+            showToast('Booking cancelled and seats restored.', 'info');
+        }
+
+        // Open Printable Ticket Pass Modal
+        function openTicketPass(bookingId) {
+            const b = bookings.find(item => item.bookingId === bookingId);
+            if (!b) return;
+
+            document.getElementById('pass-event-title').textContent = b.eventTitle;
+            document.getElementById('pass-event-category').textContent = b.eventCategory;
+            document.getElementById('pass-attendee-name').textContent = b.attendeeName;
+            document.getElementById('pass-booking-id').textContent = b.bookingId;
+            document.getElementById('pass-event-date').textContent = b.eventDate;
+            document.getElementById('pass-event-venue').textContent = b.eventVenue;
+            document.getElementById('pass-ticket-qty').textContent = `${b.quantity} Person(s)`;
+            document.getElementById('pass-amount-paid').textContent = b.totalPaid === 0 ? 'FREE ENTRY' : `₹${b.totalPaid}`;
+            document.getElementById('pass-barcode-text').textContent = `${b.bookingId}-${b.attendeePhone}`;
+
+            document.getElementById('ticket-preview-modal').classList.remove('hidden');
+        }
+
+        // ==================== ADMIN DASHBOARD LOGIC ====================
+        function renderAdminDashboard() {
+            const totalEvents = events.length;
+            const totalTickets = bookings.reduce((sum, b) => sum + b.quantity, 0);
+            const totalRevenue = bookings.reduce((sum, b) => sum + b.totalPaid, 0);
+            const availableSeats = events.reduce((sum, e) => sum + e.availableSeats, 0);
+
+            document.getElementById('stat-total-events').textContent = totalEvents;
+            document.getElementById('stat-total-tickets').textContent = totalTickets;
+            document.getElementById('stat-total-revenue').textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
+            document.getElementById('stat-available-seats').textContent = availableSeats;
+
+            const tbody = document.getElementById('admin-events-table');
+            tbody.innerHTML = events.map(evt => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-slate-900">${evt.title}</div>
+                        <div class="text-xs text-slate-400">${evt.organizer}</div>
+                    </td>
+                    <td class="py-4 px-6">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600">${evt.category}</span>
+                    </td>
+                    <td class="py-4 px-6 text-xs text-slate-600">
+                        <div class="font-semibold">${evt.date}</div>
+                        <div class="text-slate-400">${evt.venue}</div>
+                    </td>
+                    <td class="py-4 px-6 font-bold text-slate-800">
+                        ${evt.price === 0 ? '<span class="text-emerald-600">Free</span>' : '₹' + evt.price}
+                    </td>
+                    <td class="py-4 px-6">
+                        <span class="font-bold text-slate-800">${evt.availableSeats}</span>
+                        <span class="text-slate-400 text-xs">/ ${evt.totalSeats}</span>
+                    </td>
+                    <td class="py-4 px-6 text-right space-x-2">
+                        <button onclick="openEventFormModal('${evt.id}')" class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Edit Event">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteEvent('${evt.id}')" class="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Delete Event">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Open Create / Edit Event Modal
+        function openEventFormModal(eventId = null) {
+            const form = document.getElementById('admin-event-form');
+            form.reset();
+
+            if (eventId) {
+                const evt = events.find(e => e.id === eventId);
+                if (!evt) return;
+                document.getElementById('event-form-title').textContent = 'Edit Scheduled Event';
+                document.getElementById('edit-event-id').value = evt.id;
+                document.getElementById('form-title').value = evt.title;
+                document.getElementById('form-category').value = evt.category;
+                document.getElementById('form-organizer').value = evt.organizer;
+                document.getElementById('form-date').value = evt.date;
+                document.getElementById('form-venue').value = evt.venue;
+                document.getElementById('form-price').value = evt.price;
+                document.getElementById('form-seats').value = evt.totalSeats;
+                document.getElementById('form-image').value = evt.image || '';
+                document.getElementById('form-desc').value = evt.description;
+            } else {
+                document.getElementById('event-form-title').textContent = 'Create New Event';
+                document.getElementById('edit-event-id').value = '';
+            }
+
+            document.getElementById('event-form-modal').classList.remove('hidden');
+        }
+
+        // Save New or Edited Event
+        function handleEventSave(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-event-id').value;
+            const totalSeats = parseInt(document.getElementById('form-seats').value);
+
+            const eventData = {
+                id: editId || 'evt-' + Date.now(),
+                title: document.getElementById('form-title').value.trim(),
+                category: document.getElementById('form-category').value,
+                organizer: document.getElementById('form-organizer').value.trim(),
+                date: document.getElementById('form-date').value.trim(),
+                venue: document.getElementById('form-venue').value.trim(),
+                price: parseInt(document.getElementById('form-price').value) || 0,
+                totalSeats: totalSeats,
+                availableSeats: totalSeats,
+                image: document.getElementById('form-image').value.trim(),
+                description: document.getElementById('form-desc').value.trim()
+            };
+
+            if (editId) {
+                const idx = events.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    const bookedCount = events[idx].totalSeats - events[idx].availableSeats;
+                    eventData.availableSeats = Math.max(0, totalSeats - bookedCount);
+                    events[idx] = eventData;
+                    showToast('Event updated successfully!', 'success');
+                }
+            } else {
+                events.unshift(eventData);
+                showToast('New event published to portal!', 'success');
+            }
+
+            saveStateToStorage();
+            closeModal('event-form-modal');
+            renderEvents();
+            renderAdminDashboard();
+        }
+
+        // Delete Event
+        function deleteEvent(eventId) {
+            events = events.filter(e => e.id !== eventId);
+            saveStateToStorage();
+            renderEvents();
+            renderAdminDashboard();
+            showToast('Event removed from system.', 'info');
+        }
+
+        // Utility Helpers
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function updateNavBadge() {
+            document.getElementById('nav-booking-badge').textContent = bookings.length;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${colors[type]} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2.5 transform transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
